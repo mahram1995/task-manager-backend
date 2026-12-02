@@ -80,7 +80,7 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         // Allow browser CORS preflight requests
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers( "/api/auth/login").permitAll()
 
                         // Public authentication endpoints
                         .requestMatchers("/api/auth/**",

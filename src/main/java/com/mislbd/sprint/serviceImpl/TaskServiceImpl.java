@@ -6,6 +6,7 @@ import com.mislbd.sprint.entity.Enums;
 import com.mislbd.sprint.mapper.TaskMapper;
 import com.mislbd.sprint.repository.DailyTaskRepository;
 import com.mislbd.sprint.service.TaskService;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 @Component
 public class TaskServiceImpl implements TaskService {
@@ -57,31 +59,43 @@ public class TaskServiceImpl implements TaskService {
         return  ResponseEntity.ok(TaskMapper.entityToDomain(entity));
     }
 
-    @Transactional
+
     @Override
+    @Transactional
     public ResponseEntity<TaskDomain> save(TaskDomain domain, String user) {
-        Long id=domain.getId();
-        TaskEntity entity = repo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Task not found"));
 
-        // Check whether another user has updated this task
-        if (!entity.getVersion().equals(domain.getVersion())) {
-            throw new OptimisticLockingFailureException(
-                    "This task has already been modified by another user. Please refresh and try again."
-            );
-        }
+        TaskEntity entity =TaskMapper.domainToEntity(domain);
 
-        entity = TaskMapper.domainToEntity(domain);
-        entity.setCreateBy(user);
+        Long id = domain.getId();
+
         if (id == null) {
-            entity.setCreateDate(LocalDate.now());
             entity.setCreateBy(user);
-        }else{
+            entity.setCreateDate(LocalDate.now());
+
+        } else {
+            // UPDATE
+             if(!repo.existsById(domain.getId())){
+                 throw new RuntimeException("Task not found by id: " + domain.getId());
+             }
+
+            // Optimistic locking validation
+            if (!Objects.equals(entity.getVersion(), domain.getVersion())) {
+                throw new OptimisticLockingFailureException(
+                        "This task has already been modified by another user. Please refresh and try again."
+                );
+            }
+
             entity.setUpdateBy(user);
             entity.setUpdateDate(LocalDate.now());
         }
-        repo.save(entity);
-        return ResponseEntity.ok(domain);
+
+
+        TaskEntity savedEntity = repo.save(entity);
+
+        // Return updated version to frontend
+        TaskDomain response = TaskMapper.entityToDomain(savedEntity);
+
+        return ResponseEntity.ok(response);
     }
 
     @Transactional

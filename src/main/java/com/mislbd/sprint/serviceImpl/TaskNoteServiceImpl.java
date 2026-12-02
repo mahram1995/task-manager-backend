@@ -1,5 +1,6 @@
 package com.mislbd.sprint.serviceImpl;
 import com.mislbd.sprint.dto.ApiDtos;
+import com.mislbd.sprint.dto.TaskNoteDomain;
 import com.mislbd.sprint.entity.TaskEntity;
 import com.mislbd.sprint.entity.TaskNoteEntity;
 import com.mislbd.sprint.repository.DailyTaskRepository;
@@ -41,6 +42,17 @@ public class TaskNoteServiceImpl implements TaskNoteService {
         n.setNoteDate(LocalDateTime.now());
         n.setNoteDescription(r.noteDescription());
         return dto(notes.save(n));
+    }
+
+    @Override
+    public TaskNoteDomain updateTask(Long id, TaskNoteDomain domain) {
+        TaskEntity t = tasks.findById(id).orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        TaskNoteEntity note = notes.getById(domain.getId());
+        note.setTask(t);
+        note.setNoteDate(LocalDateTime.now());
+        note.setNoteDescription(domain.getNoteDescription());
+        notes.save(note);
+        return  domain;
     }
 
     @Transactional

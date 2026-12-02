@@ -19,4 +19,14 @@ public class UserEntity {
     private String password;
     @Enumerated(EnumType.STRING)
     private Enums.UserCategory category;
+    private String email;
+    private String mobileNo;
+    @Lob
+    @Basic(fetch = FetchType.LAZY)
+    @Column(name = "USER_PHOTO")
+    private byte[] userPhoto;
+
+    @Column(name = "USER_PHOTO_NAME", length = 255)
+    private String userPhotoName;
+
 }

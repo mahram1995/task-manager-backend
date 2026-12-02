@@ -13,13 +13,14 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto:  update
 
 app:
   cors:
     allowed-origins:
       - http://localhost:4300
       - http://localhost:8080
+      - https://bpck271q-4300.inc1.devtunnels.ms
     allowed-methods:
       - GET
       - POST
@@ -36,16 +37,15 @@ app:
     secret: ${JWT_SECRET:VGhpc0lzQURldmVsb3BtZW50T25seVNlY3JldEtleUZvckRhaWx5VGFza0FwcA==}
     expiration-ms: 28800000
 
-springdoc:
+# user for swagger open API documentation
+spring-doc:
   packages-to-scan: com.mislbd.sprint
   paths-to-match: /**
   swagger-ui:
     path: /swagger-ui.html
+    doc-expansion: none
     operations-sorter: method
     tags-sorter: alpha
   api-docs:
     path: /v3/api-docs
 
-logging:
-  level:
-    org.springframework.security: DEBUG
