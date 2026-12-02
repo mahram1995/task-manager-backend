@@ -26,6 +26,8 @@ spring:
         max-page-size: 500
 
 app:
+  mail:
+    from: ${MAIL_FROM:no-reply@localhost}
   jwt:
     secret: ${JWT_SECRET:VGhpc0lzQURldmVsb3BtZW50T25seVNlY3JldEtleUZvckRhaWx5VGFza0FwcA==}
     expiration-ms: ${JWT_EXPIRATION_MS:28800000}

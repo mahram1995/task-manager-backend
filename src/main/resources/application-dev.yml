@@ -11,6 +11,15 @@ spring:
     username: hims
     password: root
 
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:25}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
+
   jpa:
     hibernate:
       ddl-auto:  update
@@ -19,6 +28,9 @@ app:
   cors:
     allowed-origins:
       - http://localhost:4300
+      - http://localhost:4200
+      - http://192.168.1.104:4300
+      - http://192.168.1.104:4200
       - http://localhost:8080
       - https://bpck271q-4300.inc1.devtunnels.ms
     allowed-methods:

@@ -29,4 +29,13 @@ public class UserEntity {
     @Column(name = "USER_PHOTO_NAME", length = 255)
     private String userPhotoName;
 
+    @Column(name = "IS_ACTIVE", nullable = false)
+    private boolean active = true;
+
+    @Column(name = "PASSWORD_RESET_REQUIRED", nullable = false)
+    private boolean passwordResetRequired;
+
+    @Column(name = "PASSWORD_RESET_REASON", length = 500)
+    private String passwordResetReason;
+
 }

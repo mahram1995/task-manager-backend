@@ -13,5 +13,6 @@ public class UserDomain {
     private String mobileNo;
     private byte[] userPhoto;
     private String userPhotoName;
+    private boolean active = true;
 
 }

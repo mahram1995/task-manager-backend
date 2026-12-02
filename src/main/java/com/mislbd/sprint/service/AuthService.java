@@ -13,6 +13,11 @@ public interface AuthService {
     public String register(UserDomain request);
     public String update(UserDomain request);
     UserDomain getUserById(Long userId);
+    UserDomain setUserActive(Long userId, boolean active, String requesterUserName);
+    void setTemporaryPassword(Long userId, String temporaryPassword, String reason);
+    void changeTemporaryPassword(String userName, String newPassword);
+    void sendPasswordResetLink(Long userId);
+    void resetPassword(String token, String password);
     byte[] getImageByUserName(String userName);
     List<UserDomain> getUsers(
             String userName,

@@ -28,6 +28,7 @@ public class UserMapper {
         dto.setMobileNo(entity.getMobileNo());
         dto.setUserPhoto(entity.getUserPhoto());
         dto.setUserPhotoName(entity.getUserPhotoName());
+        dto.setActive(entity.isActive());
 
         return dto;
     }
@@ -67,6 +68,7 @@ public class UserMapper {
         entity.setMobileNo(dto.getMobileNo());
         entity.setUserPhoto(dto.getUserPhoto());
         entity.setUserPhotoName(dto.getUserPhotoName());
+        entity.setActive(dto.isActive());
 
         return entity;
     }

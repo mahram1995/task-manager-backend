@@ -13,7 +13,27 @@ public final class ApiDtos {
     public record LoginRequest(@NotBlank String userName, @NotBlank String password) {
     }
 
-    public record LoginResponse(String token, String userName) {
+    public record LoginResponse(String token, String userName, boolean mustChangePassword) {
+    }
+
+    public record TemporaryPasswordRequest(
+            @NotBlank @Size(min = 8, max = 100) String temporaryPassword,
+            @NotBlank @Size(max = 500) String reason
+    ) {
+    }
+
+    public record ChangeTemporaryPasswordRequest(
+            @NotBlank @Size(min = 8, max = 100) String password
+    ) {
+    }
+
+    public record PasswordResetRequest(
+            @NotBlank String token,
+            @NotBlank @Size(min = 8, max = 100) String password
+    ) {
+    }
+
+    public record UserStatusRequest(boolean active) {
     }
 
     public record RegisterRequest(

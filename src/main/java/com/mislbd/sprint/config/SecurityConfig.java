@@ -66,12 +66,13 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain chain(
             HttpSecurity http,
-            JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
+            JwtAuthenticationFilter jwtAuthenticationFilter,
+            CorsProperties corsProperties) throws Exception {
 
         http
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(
-                        corsConfigurationSource(  new   CorsProperties())
+                        corsConfigurationSource(corsProperties)
                 ))
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
@@ -79,15 +80,21 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(auth -> auth
-                        // Allow browser CORS preflight requests
-                        .requestMatchers( "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/password-reset").permitAll()
 
-                        // Public authentication endpoints
-                        .requestMatchers("/api/auth/**",
+                        .requestMatchers(HttpMethod.POST, "/api/auth/change-temporary-password")
+                        .hasAuthority("ROLE_PASSWORD_RESET_REQUIRED")
+
+                        .requestMatchers("/api/auth/**").hasAuthority("ROLE_USER")
+                        .requestMatchers(
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**")
                         .permitAll()
+
+                        .requestMatchers("/api/**").hasAuthority("ROLE_USER")
 
                         // All other endpoints require authentication
                         .anyRequest().authenticated()

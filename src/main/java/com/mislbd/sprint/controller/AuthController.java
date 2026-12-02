@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -76,8 +77,52 @@ public class AuthController {
 
     @GetMapping("/get-user/{userId}")
     public ResponseEntity<UserDomain> getUserById(
-            @PathVariable Long userId) {
+            @PathVariable(name="userId") Long userId) {
         return ResponseEntity.ok(authService.getUserById(userId));
+    }
+
+    @PutMapping("/get-user/{userId}/active")
+    public ResponseEntity<UserDomain> setUserActive(
+            @PathVariable Long userId,
+            @RequestBody ApiDtos.UserStatusRequest request,
+            Principal principal) {
+        return ResponseEntity.ok(
+                authService.setUserActive(userId, request.active(), principal.getName())
+        );
+    }
+
+    @PostMapping("/password-reset-link/{userId}")
+    public ResponseEntity<Void> sendPasswordResetLink(
+            @PathVariable(name = "userId") Long userId) {
+        authService.sendPasswordResetLink(userId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/get-user/{userId}/temporary-password")
+    public ResponseEntity<Void> setTemporaryPassword(
+            @PathVariable Long userId,
+            @Valid @RequestBody ApiDtos.TemporaryPasswordRequest request) {
+        authService.setTemporaryPassword(
+                userId,
+                request.temporaryPassword(),
+                request.reason()
+        );
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/change-temporary-password")
+    public ResponseEntity<Void> changeTemporaryPassword(
+            @Valid @RequestBody ApiDtos.ChangeTemporaryPasswordRequest request,
+            Principal principal) {
+        authService.changeTemporaryPassword(principal.getName(), request.password());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/password-reset")
+    public ResponseEntity<Void> resetPassword(
+            @Valid @RequestBody ApiDtos.PasswordResetRequest request) {
+        authService.resetPassword(request.token(), request.password());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/get-user")

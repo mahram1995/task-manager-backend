@@ -29,7 +29,9 @@ public class UserDetailsServiceImpl
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getUserName())
                 .password(user.getPassword())
-                .authorities("ROLE_USER")
+                .authorities(user.isPasswordResetRequired()
+                        ? "ROLE_PASSWORD_RESET_REQUIRED"
+                        : "ROLE_USER")
                 .build();
     }
 
