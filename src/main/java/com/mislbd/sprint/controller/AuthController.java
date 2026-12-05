@@ -83,7 +83,7 @@ public class AuthController {
 
     @PutMapping("/get-user/{userId}/active")
     public ResponseEntity<UserDomain> setUserActive(
-            @PathVariable Long userId,
+            @PathVariable(name = "userId") Long userId,
             @RequestBody ApiDtos.UserStatusRequest request,
             Principal principal) {
         return ResponseEntity.ok(
@@ -100,7 +100,7 @@ public class AuthController {
 
     @PutMapping("/get-user/{userId}/temporary-password")
     public ResponseEntity<Void> setTemporaryPassword(
-            @PathVariable Long userId,
+            @PathVariable(name = "userId") Long userId,
             @Valid @RequestBody ApiDtos.TemporaryPasswordRequest request) {
         authService.setTemporaryPassword(
                 userId,

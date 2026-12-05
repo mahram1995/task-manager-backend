@@ -1,6 +1,7 @@
 package com.mislbd.sprint.serviceImpl;
 
 import com.mislbd.sprint.dto.UserDomain;
+import com.mislbd.sprint.entity.Enums;
 import com.mislbd.sprint.entity.PasswordResetTokenEntity;
 import com.mislbd.sprint.entity.UserEntity;
 import com.mislbd.sprint.mapper.UserMapper;
@@ -69,6 +70,9 @@ public class AuthServiceImpl implements AuthService {
         manager.authenticate(new UsernamePasswordAuthenticationToken(r.userName(), r.password()));
         UserEntity user = userRepository.findByUserName(r.userName())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if(!user.isActive()){
+            throw new AccessDeniedException("User is Inactive");
+        }
         return new ApiDtos.LoginResponse(
                 jwt.generate(r.userName()),
                 r.userName(),
@@ -185,8 +189,15 @@ public class AuthServiceImpl implements AuthService {
     private UserEntity requireOwnUser(Long userId, String requesterUserName) {
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        if (!user.getUserName().equals(requesterUserName)) {
-            throw new AccessDeniedException("You can only manage your own account");
+
+        UserEntity requester = userRepository.findByUserName(requesterUserName)
+                .orElseThrow(() -> new AccessDeniedException("Authenticated user not found"));
+        if (requester.getCategory() != Enums.UserCategory.SCRUM_MASTER) {
+            throw new AccessDeniedException("Only Scrum Masters can change account status");
+        }
+
+        if (user.getUserName().equals(requesterUserName)) {
+            throw new AccessDeniedException("You can't change your status");
         }
         return user;
     }

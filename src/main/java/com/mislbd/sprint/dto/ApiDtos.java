@@ -17,13 +17,13 @@ public final class ApiDtos {
     }
 
     public record TemporaryPasswordRequest(
-            @NotBlank @Size(min = 8, max = 100) String temporaryPassword,
-            @NotBlank @Size(max = 500) String reason
+            @NotBlank  String temporaryPassword,
+            @NotBlank  String reason
     ) {
     }
 
     public record ChangeTemporaryPasswordRequest(
-            @NotBlank @Size(min = 8, max = 100) String password
+            @NotBlank String password
     ) {
     }
 
